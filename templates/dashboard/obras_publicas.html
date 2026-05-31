@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Obras públicas RCD{% endblock %}
+{% block page_header %}
+<section class="page-header">
+  <div><h1 class="page-title">Obras públicas (MOP) – RCD</h1>
+  <p class="page-subtitle">Estimación vs declaración · año base 2024</p></div>
+  <div class="region-badge">📍 Región de Aysén</div>
+</section>
+{% endblock %}
+{% block content %}
+<section class="dashboard-grid grid-kpis" style="grid-template-columns:repeat(4,1fr)">
+  {% for k in kpis %}{% include "dashboard/components/kpi_card.html" with label=k.label value=k.value icon=k.icon %}{% endfor %}
+</section>
+<section class="dashboard-grid grid-2">
+  <article class="card">
+    <h2 class="card-title">Estimado vs declarado</h2>
+    {% for b in comp %}
+    <div class="bar-row" style="grid-template-columns:200px 1fr 90px"><span>{{ b.label }}</span>
+      <span class="bar-track"><span class="bar-fill" style="width: {{ b.pct }}%"></span></span>
+      <span class="bar-val">{{ b.valor|floatformat:0 }} t</span></div>
+    {% endfor %}
+    <p class="muted" style="margin-top:10px">{{ nota }}</p>
+  </article>
+  <article class="card">
+    <h2 class="card-title">RCD declarado por servicio MOP (real, ORD 331)</h2>
+    {% for s in servicios %}
+    <div class="bar-row"><span>{{ s.label }}</span>
+      <span class="bar-track"><span class="bar-fill" style="width: {{ s.pct }}%"></span></span>
+      <span class="bar-val">{{ s.valor|floatformat:0 }} t</span></div>
+    {% empty %}<p class="muted">Ejecuta <code>importar_obras_publicas</code>.</p>{% endfor %}
+  </article>
+</section>
+{% endblock %}

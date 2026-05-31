@@ -1,0 +1,18 @@
+{% comment %}
+  Componente de gráfico Flourish.
+  Uso: {% include "dashboard/components/flourish.html" with viz="1234567" titulo="..." data_url="/dashboard/api/datos/origen/" %}
+  - Si 'viz' tiene un visualisation_id de Flourish, se incrusta el gráfico.
+  - Si no, muestra un marcador con el endpoint de datos (para crear la viz en Flourish).
+{% endcomment %}
+{% if viz %}
+  <div class="flourish-embed flourish-chart" data-src="visualisation/{{ viz }}">
+    <noscript><a href="https://public.flourish.studio/visualisation/{{ viz }}/">{{ titulo }}</a></noscript>
+  </div>
+  <script src="https://public.flourish.studio/resources/embed.js"></script>
+{% else %}
+  <div class="card" style="border-style:dashed">
+    <p class="muted">📊 Gráfico Flourish pendiente: <strong>{{ titulo }}</strong></p>
+    <p class="muted">Crea la visualización en Flourish con datos de
+      <a href="{{ data_url }}">{{ data_url }}</a> y registra su id en <code>FLOURISH_VIZ</code>.</p>
+  </div>
+{% endif %}

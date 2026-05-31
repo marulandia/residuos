@@ -1,0 +1,15 @@
+{% load static %}
+<aside class="sidebar">
+  <div class="logo-block">
+    <span style="font-size:1.8rem">🏗️</span>
+    <span class="logo-title">RCD Aysén</span>
+  </div>
+  <nav class="nav-menu">
+    <a class="nav-item {% if active == 'resumen' %}is-active{% endif %}" href="{% url 'resumen' %}">📊 Resumen</a>
+    <a class="nav-item {% if active == 'actores' %}is-active{% endif %}" href="{% url 'actores' %}">👥 Actores RCD</a>
+    <a class="nav-item {% if active == 'muestra' %}is-active{% endif %}" href="{% url 'seleccion_muestra' %}">✅ Selección de muestra</a>
+    <a class="nav-item {% if active == 'obras' %}is-active{% endif %}" href="{% url 'obras_publicas' %}">🛣️ Obras públicas</a>
+    <a class="nav-item {% if active == 'edificacion' %}is-active{% endif %}" href="{% url 'edificacion' %}">🏢 Edificación</a>
+    <a class="nav-item {% if active == 'proyeccion' %}is-active{% endif %}" href="{% url 'proyeccion' %}">📈 Proyección</a>
+  </nav>
+</aside>

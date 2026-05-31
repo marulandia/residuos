@@ -1,0 +1,36 @@
+# Ficha de la base: CONTRATOS / PORTAFOLIO MOP (obras públicas)
+# Arrastra aquí el Excel de contratos/licitaciones MOP. VP = monto de inversión ($MM).
+codigo: MOP-PORTAFOLIO-2024
+titulo: "Portafolio de contratos MOP / Mercado Público"
+institucion: "MOP-DGOP / Mercado Público"
+transversal: false
+rol: variables                      # alimenta obras públicas (VP = monto $MM)
+periodo: "2024"
+cobertura: comunal
+
+archivos:
+  - nombre: ""                      # ← completar con el nombre real del .xlsx
+    formato: xlsx
+    hoja: 0
+
+campos:
+  - {nombre: comuna,         descripcion: "Comuna de intervención",            unidad: "-",   tipo: texto,  rol_columna: territorio}
+  - {nombre: proyecto,       descripcion: "Nombre del proyecto/contrato",      unidad: "-",   tipo: texto,  rol_columna: entidad}
+  - {nombre: servicio,       descripcion: "Vialidad | Portuaria | Aeropuertos…", unidad: "-", tipo: texto,  rol_columna: metadato}
+  - {nombre: tipologia,      descripcion: "Tipología de obra (Tabla 20)",      unidad: "-",   tipo: texto,  rol_columna: metadato}
+  - {nombre: monto_mm,       descripcion: "Monto adjudicado",                  unidad: "$MM", tipo: numero, rol_columna: variable}
+  - {nombre: anio,           descripcion: "Año de adjudicación",               unidad: "-",   tipo: numero, rol_columna: metadato}
+  - {nombre: duracion_anios, descripcion: "Duración estimada (para anualizar)", unidad: años, tipo: numero, rol_columna: metadato}
+  - {nombre: estado,         descripcion: "adjudicada | ejecucion | diseño",   unidad: "-",   tipo: texto,  rol_columna: metadato}
+
+# Cómo se usa (RCD = monto_mm anualizado × 3,03 ton/$MM):
+usos:
+  - rubro: CONSTRUC
+    variable: monto_mm
+    ecuacion: estimacion
+    produce: "RCD obras públicas (vialidad y otras)"
+
+confiabilidad: media
+responsable_carga: ""
+fecha_carga: ""
+estado_uso: USADA

@@ -1,0 +1,65 @@
+# =============================================================================
+# FICHA DE CARACTERIZACIÓN DE BASE DE DATOS  (Opción B: una ficha por base + usos)
+# Copiar como `ficha.yaml` dentro de la subcarpeta de cada base.
+# La plataforma la lee para poblar FuenteDatos + UsoFuente y construir el linaje.
+# =============================================================================
+
+# --- IDENTIDAD ---------------------------------------------------------------
+codigo: INE-CENSO-AGRO-2021        # identificador único y estable
+titulo: "Censo Agropecuario"
+institucion: "INE"                 # INE, CONAF, ODEPA, SERNAPESCA, SINADER, SIDREP, SNIFA, SEA, MOP...
+descripcion: >
+  Breve descripción de qué contiene la base y para qué sirve.
+transversal: false                 # true SOLO para SINADER, SIDREP, LICITACIONES, SNIFA, SEA, CENSO INE poblacional
+
+# --- ALCANCE -----------------------------------------------------------------
+rol: variables                     # variables | residuos | declarado | terreno
+periodo: "2021"                    # año o rango (2019-2024)
+cobertura: comunal                 # regional | comunal | sitio
+fecha_actualizacion: "2021-12-01"
+
+# --- ARCHIVO(S) --------------------------------------------------------------
+archivos:
+  - nombre: censo.xlsx
+    formato: xlsx
+    hoja: 0
+    filas_aprox: 1500
+
+# --- DICCIONARIO DE CAMPOS (columnas) ---------------------------------------
+campos:
+  - {nombre: comuna,         descripcion: "Comuna",                 unidad: "-",  tipo: texto,  rol_columna: territorio}
+  - {nombre: superficie_ha,  descripcion: "Superficie agrícola",    unidad: ha,   tipo: numero, rol_columna: variable}
+  - {nombre: cabezas_bovino, descripcion: "Existencia bovina",      unidad: cab,  tipo: numero, rol_columna: variable}
+  - {nombre: cabezas_ovino,  descripcion: "Existencia ovina",       unidad: cab,  tipo: numero, rol_columna: variable}
+
+# --- USOS (Opción B: una base puede alimentar VARIOS rubros y VARIAS ecuaciones) ---
+# Cada entrada = base → rubro → variable → ecuación (+ factor/índice).
+usos:
+  - rubro: AGRI
+    variable: superficie_ha
+    ecuacion: estimacion           # estimacion | calendario | proyeccion | ajuste | declaracion
+    factor: FG_residuo_agricola
+    produce: "RSI agrícola"
+  - rubro: GANA
+    variable: cabezas_bovino
+    ecuacion: estimacion
+    factor: FG_estiercol_bovino
+    produce: "RSI ganadero (estiércol bovino, teórico)"
+  - rubro: GANA
+    variable: cabezas_ovino
+    ecuacion: estimacion
+    factor: FG_estiercol_ovino
+    produce: "RSI ganadero (estiércol ovino, teórico)"
+
+# --- CALIDAD Y GOBERNANZA ----------------------------------------------------
+confiabilidad: alta                # alta | media | baja
+limitaciones: >
+  Supuestos, vacíos o sesgos conocidos de la base.
+licencia: "uso público"            # pública | restringida | confidencial
+confidencial: false
+
+# --- CONTROL -----------------------------------------------------------------
+responsable_carga: "nombre@correo"
+fecha_carga: "2026-05-31"
+estado_uso: USADA                  # USADA | PARCIAL | NO_USADA (lo confirma el linaje real)
+notas: ""

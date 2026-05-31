@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Resumen RCD{% endblock %}
+{% block page_header %}
+<section class="page-header">
+  <div><h1 class="page-title">Resumen RCD – región de Aysén</h1>
+  <p class="page-subtitle">Generación estimada, línea base y proyección (año base 2024)</p></div>
+  <div class="region-badge">📍 Región de Aysén</div>
+</section>
+{% endblock %}
+{% block content %}
+<section class="dashboard-grid grid-kpis" style="grid-template-columns:repeat(4,1fr)">
+  {% for k in kpis %}{% include "dashboard/components/kpi_card.html" with label=k.label value=k.value icon=k.icon %}{% endfor %}
+</section>
+<section class="dashboard-grid grid-2">
+  <article class="card">
+    <h2 class="card-title">Generación estimada 2024 por origen</h2>
+    {% include "dashboard/components/flourish.html" with viz=FLOURISH_VIZ.origen titulo="Generación por origen" data_url="/dashboard/api/datos/origen/" %}
+    {% for b in origen %}
+    <div class="bar-row"><span>{{ b.label }}</span>
+      <span class="bar-track"><span class="bar-fill" style="width: {{ b.pct }}%"></span></span>
+      <span class="bar-val">{{ b.valor|floatformat:0 }} t</span></div>
+    {% endfor %}
+    <p class="muted" style="margin-top:8px">Total estimado: {{ total|floatformat:0 }} t/año</p>
+  </article>
+  <article class="card">
+    <h2 class="card-title">Proyección tendencial 2024–2044</h2>
+    {% include "dashboard/components/flourish.html" with viz=FLOURISH_VIZ.proyeccion titulo="Proyección 2024–2044" data_url="/dashboard/api/datos/proyeccion/" %}
+    <ol class="rank-list">
+      {% for p in serie %}
+      <li><span class="rank-num">{{ p.anio }}</span><span></span><span></span><strong>{{ p.ton|floatformat:0 }} t</strong></li>
+      {% endfor %}
+    </ol>
+  </article>
+</section>
+{% endblock %}

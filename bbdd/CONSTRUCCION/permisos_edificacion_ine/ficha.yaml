@@ -1,0 +1,34 @@
+# Ficha de la base: PERMISOS DE EDIFICACIÓN (INE)
+# Arrastra aquí el/los Excel de permisos. El importador lee según este diccionario.
+codigo: INE-PERMISOS-2024
+titulo: "Permisos de edificación — superficie autorizada"
+institucion: "INE"
+transversal: false
+rol: variables                      # alimenta edificación (VP = superficie m²)
+periodo: "2024"
+cobertura: comunal
+
+archivos:
+  - nombre: ""                      # ← completar con el nombre real del .xlsx
+    formato: xlsx
+    hoja: 0
+
+# Columnas que debe tener el Excel (renómbralas a esto, o ajusta el mapeo):
+campos:
+  - {nombre: comuna,        descripcion: "Comuna",                         unidad: "-",  tipo: texto,  rol_columna: territorio}
+  - {nombre: anio,          descripcion: "Año del permiso",                unidad: "-",  tipo: numero, rol_columna: metadato}
+  - {nombre: destino,       descripcion: "vivienda | ICEF | servicios",    unidad: "-",  tipo: texto,  rol_columna: metadato}
+  - {nombre: tipo_obra,     descripcion: "obra_nueva | ampliacion",        unidad: "-",  tipo: texto,  rol_columna: metadato}
+  - {nombre: superficie_m2, descripcion: "Superficie autorizada",          unidad: m2,   tipo: numero, rol_columna: variable}
+
+# Cómo se usa en el cálculo (RCD = superficie_m2 × factor × densidad):
+usos:
+  - rubro: CONSTRUC
+    variable: superficie_m2
+    ecuacion: estimacion
+    produce: "RCD edificación residencial / no residencial / ampliaciones"
+
+confiabilidad: alta
+responsable_carga: ""
+fecha_carga: ""
+estado_uso: USADA

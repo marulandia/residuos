@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Selección de muestra{% endblock %}
+
+{% block page_header %}
+<section class="page-header">
+  <div>
+    <h1 class="page-title">Selección y priorización de actores RCD</h1>
+    <p class="page-subtitle">Construcción de muestra para encuestas, entrevistas y visitas</p>
+  </div>
+  <div class="region-badge">📍 Región de Aysén</div>
+</section>
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid grid-kpis">
+  {% for k in kpis %}{% include "dashboard/components/kpi_card.html" with label=k.label value=k.value icon=k.icon %}{% endfor %}
+</section>
+
+<form method="get" class="filter-panel">
+  <div class="filter-grid">
+    <div class="filter-field"><label>Comuna</label>
+      <select name="comuna"><option value="">Todas</option>
+        {% for c in opciones.comunas %}<option value="{{ c }}" {% if sel.comuna == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="filter-field"><label>Fuente</label>
+      <select name="fuente"><option value="">Todas</option>
+        {% for f in opciones.fuentes %}<option value="{{ f }}" {% if sel.fuente == f %}selected{% endif %}>{{ f }}</option>{% endfor %}</select></div>
+    <div class="filter-field"><label>Tipo de actor</label>
+      <select name="tipo"><option value="">Todos</option>
+        {% for t in opciones.tipos %}<option value="{{ t }}" {% if sel.tipo == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="filter-field"><label>Prioridad</label>
+      <select name="prioridad"><option value="">Todas</option>
+        {% for p in opciones.prioridades %}<option value="{{ p }}" {% if sel.prioridad == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+    <div class="filter-field" style="display:flex;align-items:flex-end;gap:8px">
+      <button class="btn btn-primary" type="submit">Filtrar</button>
+      <a class="btn btn-outline" href="{% url 'seleccion_muestra' %}">Limpiar</a>
+    </div>
+  </div>
+</form>
+
+<section class="dashboard-grid grid-3">
+  <article class="card">
+    <h2 class="card-title">Criterios de priorización</h2>
+    {% for nombre, peso in criterios %}
+    <div class="bar-row"><span style="grid-column:1/2">{{ nombre }}</span>
+      <span class="bar-track"><span class="bar-fill" style="width: {{ peso }}%"></span></span>
+      <span class="bar-val">{{ peso }}%</span></div>
+    {% endfor %}
+  </article>
+
+  <article class="card">
+    <h2 class="card-title">Ranking operativo de selección</h2>
+    <ol class="rank-list">
+      {% for e in ranking %}
+      <li><span class="rank-num">{{ forloop.counter }}</span>
+        <span><a href="{% url 'ficha_actor' e.rut %}">{{ e.razon_social }}</a></span>
+        <span class="muted">{{ e.priorizacion.recomendacion }}</span>
+        <strong>{{ e.priorizacion.puntaje_total }}</strong></li>
+      {% empty %}<li class="muted">Sin datos</li>{% endfor %}
+    </ol>
+  </article>
+
+  <article class="card">
+    <h2 class="card-title">Balance de muestra · Estado de contacto</h2>
+    {% for b in balance %}
+    <div class="bar-row"><span>{{ b.tipo_actor|truncatechars:18 }}</span>
+      <span class="bar-track"><span class="bar-fill" style="width: 100%"></span></span>
+      <span class="bar-val">{{ b.n }}</span></div>
+    {% empty %}<p class="muted">Aún no hay actores en la muestra.</p>{% endfor %}
+    <hr style="border:none;border-top:1px solid var(--color-border);margin:10px 0">
+    {% for s in estados %}<span class="badge badge-info" style="margin:2px">{{ s.estado_contacto }}: {{ s.n }}</span>{% endfor %}
+  </article>
+</section>
+
+<section class="table-card">
+  <div class="table-header"><h2 class="card-title" style="margin:0">Muestra de actores</h2>
+    <div class="table-actions"><a class="btn btn-outline btn-small" href="{% url 'actores' %}?export=csv">⬇ Exportar</a></div>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>Selección</th><th>Prioridad</th><th>Actor</th><th>Comuna</th><th>Tipo</th><th>Fuentes</th><th>Puntaje</th><th>Acción</th></tr></thead>
+    <tbody>
+      {% for r in filas %}
+      <tr>
+        <td>{% if r.en_muestra %}<span class="badge badge-success">✔</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td><span class="badge {% if r.prioridad == 'ALTA' %}badge-danger{% elif r.prioridad == 'MEDIA' %}badge-warning{% else %}badge-info{% endif %}">{{ r.prioridad }}</span></td>
+        <td><a href="{% url 'ficha_actor' r.rut %}">{{ r.razon }}</a></td>
+        <td>{{ r.comuna }}</td><td>{{ r.tipo }}</td>
+        <td>{% for f in r.fuentes %}<span class="badge badge-source">{{ f }}</span>{% endfor %}</td>
+        <td><strong>{{ r.puntaje }}</strong></td>
+        <td>
+          <form method="post" style="margin:0">{% csrf_token %}
+            <input type="hidden" name="rut" value="{{ r.rut }}">
+            <input type="hidden" name="q" value="{{ q }}">
+            <button class="btn {% if r.en_muestra %}btn-primary{% else %}btn-outline{% endif %} btn-small" type="submit">{% if r.en_muestra %}Quitar{% else %}Agregar{% endif %}</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="8" class="muted" style="padding:16px">Sin resultados.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

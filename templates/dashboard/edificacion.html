@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Edificación RCD{% endblock %}
+{% block page_header %}
+<section class="page-header">
+  <div><h1 class="page-title">Edificación – RCD</h1>
+  <p class="page-subtitle">Recálculo desde permisos INE vs informe · 2024</p></div>
+  <div class="region-badge">📍 Región de Aysén</div>
+</section>
+{% endblock %}
+{% block content %}
+<section class="dashboard-grid grid-kpis" style="grid-template-columns:repeat(4,1fr)">
+  {% for k in kpis %}{% include "dashboard/components/kpi_card.html" with label=k.label value=k.value icon=k.icon %}{% endfor %}
+</section>
+<section class="table-card">
+  <div class="table-header"><h2 class="card-title" style="margin:0">Edificación por segmento</h2></div>
+  <table class="data-table">
+    <thead><tr><th>Segmento</th><th>Recalculado (t)</th><th>Informe (t)</th><th>Diferencia</th></tr></thead>
+    <tbody>
+      {% for f in filas %}
+      <tr>
+        <td>{{ f.seg }}</td>
+        <td>{{ f.rec|floatformat:0 }}</td>
+        <td>{% if f.inf %}{{ f.inf|floatformat:0 }}{% else %}—{% endif %}</td>
+        <td>{% if f.inf %}<span class="badge badge-warning">brecha</span>{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+<p class="muted" style="margin-top:10px">{{ nota }}</p>
+{% endblock %}

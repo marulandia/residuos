@@ -1,0 +1,32 @@
+# --- Secretos / entorno (NUNCA versionar) ---
+.env
+*.local
+settings.local.py
+
+# --- Datos crudos: no versionar Excel/CSV pesados (sí se versionan READMEs y ficha.yaml) ---
+bbdd/**/*.xlsx
+bbdd/**/*.xlsb
+bbdd/**/*.xlsm
+bbdd/**/*.xls
+bbdd/**/*.csv
+bbdd/**/*.txt
+bbdd/**/*.zip
+bbdd/**/*.json
+bbdd/**/*.geojson
+bbdd/**/*.pdf
+bbdd/**/*.parquet
+media/
+
+# --- Python / Django ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+db.sqlite3
+.venv/
+venv/
+env/
+
+# --- OS / editor ---
+.DS_Store
+.idea/
+.vscode/

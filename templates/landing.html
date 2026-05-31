@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard de Residuos – Región de Aysén</title>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <style>
+    .landing { max-width: 1100px; margin: 0 auto; padding: var(--space-xl) var(--space-lg); }
+    .hero { text-align: center; margin-bottom: var(--space-xl); }
+    .hero h1 { font-size: 2.4rem; font-weight: 800; margin: 0; color: var(--color-primary-dark); }
+    .hero p { color: var(--text-muted); font-size: 1.05rem; margin-top: var(--space-sm); }
+    .rubro-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-md); }
+    @media (max-width: 900px) { .rubro-grid { grid-template-columns: repeat(2, 1fr); } }
+    .rubro-card {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+      padding: var(--space-lg); text-align: center; text-decoration: none; color: var(--text-main);
+      display: flex; flex-direction: column; gap: var(--space-sm); transition: transform .1s, border-color .1s;
+    }
+    .rubro-card.activo:hover { transform: translateY(-3px); border-color: var(--color-primary); }
+    .rubro-card.inactivo { opacity: .55; cursor: not-allowed; }
+    .rubro-emoji { font-size: 2.4rem; }
+    .rubro-nombre { font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="landing">
+    <header class="hero">
+      <div style="font-size:3rem">🏗️🗺️</div>
+      <h1>Dashboard de Residuos – Región de Aysén</h1>
+      <p>Plataforma de caracterización, estimación y proyección de residuos por rubro.<br>
+         Selecciona un rubro para ver su detalle.</p>
+    </header>
+
+    <section class="rubro-grid">
+      {% for r in rubros %}
+        {% if r.activo %}
+        <a class="rubro-card activo" href="{{ r.url }}">
+          <span class="rubro-emoji">{{ r.icon }}</span>
+          <span class="rubro-nombre">{{ r.nombre }}</span>
+          <span class="badge badge-success">{{ r.estado }}</span>
+        </a>
+        {% else %}
+        <div class="rubro-card inactivo" title="En preparación">
+          <span class="rubro-emoji">{{ r.icon }}</span>
+          <span class="rubro-nombre">{{ r.nombre }}</span>
+          <span class="badge badge-info">{{ r.estado }}</span>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </section>
+
+    <p class="muted" style="text-align:center;margin-top:var(--space-xl)">
+      RCD (Construcción) operativo · resto en incorporación progresiva con la misma plataforma.
+    </p>
+  </div>
+</body>
+</html>

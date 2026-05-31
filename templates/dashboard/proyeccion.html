@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Proyección RCD{% endblock %}
+{% block page_header %}
+<section class="page-header">
+  <div><h1 class="page-title">Proyección de generación RCD</h1>
+  <p class="page-subtitle">Trayectoria tendencial 2024–2044 (INACOR-proxy)</p></div>
+  <div class="region-badge">📍 Región de Aysén</div>
+</section>
+{% endblock %}
+{% block content %}
+<section class="dashboard-grid grid-kpis" style="grid-template-columns:repeat(4,1fr)">
+  {% for k in kpis %}{% include "dashboard/components/kpi_card.html" with label=k.label value=k.value icon=k.icon %}{% endfor %}
+</section>
+<section class="dashboard-grid grid-2">
+  <article class="card">
+    <h2 class="card-title">Trayectoria 2024–2044</h2>
+    {% for b in bars %}
+    <div class="bar-row"><span>{{ b.label }}</span>
+      <span class="bar-track"><span class="bar-fill" style="width: {{ b.pct }}%"></span></span>
+      <span class="bar-val">{{ b.valor|floatformat:0 }} t</span></div>
+    {% endfor %}
+  </article>
+  <article class="card">
+    <h2 class="card-title">Tabla</h2>
+    <table class="data-table">
+      <thead><tr><th>Año</th><th>RCD proyectado (t/año)</th></tr></thead>
+      <tbody>{% for p in serie %}<tr><td>{{ p.anio }}</td><td>{{ p.ton|floatformat:0 }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <p class="muted" style="margin-top:8px">{{ nota }}</p>
+  </article>
+</section>
+{% endblock %}

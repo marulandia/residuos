@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Ficha {{ e.razon_social }}{% endblock %}
+
+{% block page_header %}
+<section class="page-header">
+  <div>
+    <h1 class="page-title">Ficha de actor RCD</h1>
+    <p class="page-subtitle">Detalle, trazabilidad y priorización del actor</p>
+  </div>
+  <a class="btn btn-outline" href="{% url 'actores' %}">← Volver</a>
+</section>
+{% endblock %}
+
+{% block content %}
+<section class="card" style="margin-bottom:16px">
+  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;align-items:center">
+    <div>
+      <h2 style="margin:0">🏢 {{ e.razon_social }}</h2>
+      <p class="muted" style="margin:4px 0 0">RUT: {{ e.rut }}</p>
+    </div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap">
+      <div><div class="muted">Comuna base</div><strong>{{ e.comuna.nombre|default:"—" }}</strong></div>
+      <div><div class="muted">Tipo de actor</div><strong>{{ e.tipo_actor|default:"—" }}</strong></div>
+      <div><div class="muted">Estado</div><span class="badge badge-success">{{ e.get_estado_actor_display }}</span></div>
+      <div><div class="muted">Prioridad</div>
+        {% if priorizacion %}<span class="badge {% if priorizacion.prioridad == 'ALTA' %}badge-danger{% elif priorizacion.prioridad == 'MEDIA' %}badge-warning{% else %}badge-info{% endif %}">{{ priorizacion.get_prioridad_display }}</span>{% else %}—{% endif %}</div>
+    </div>
+  </div>
+</section>
+
+<section class="dashboard-grid grid-3">
+  <article class="card">
+    <h2 class="card-title">Fuentes donde aparece</h2>
+    {% for f in fuentes %}<span class="badge badge-source">{{ f.fuente }}</span> {% empty %}<p class="muted">Sin fuentes</p>{% endfor %}
+  </article>
+  <article class="card">
+    <h2 class="card-title">Perfil sectorial</h2>
+    <p class="muted">Subrubro CIIU</p><strong>{{ e.subrubro|default:"—" }}</strong>
+    <p class="muted" style="margin-top:8px">Potencial RCD</p>
+    <strong>{{ e.get_potencial_rcd_display|default:"—" }}</strong>
+    <p class="muted" style="margin-top:8px">Contacto</p><strong>{{ e.contacto|default:"—" }}</strong>
+  </article>
+  <article class="card">
+    <h2 class="card-title">Estado de seguimiento</h2>
+    <p class="muted">Estado contacto</p><strong>{{ e.estado_contacto }}</strong>
+    <p class="muted" style="margin-top:8px">Responsable</p><strong>{{ e.responsable|default:"—" }}</strong>
+    <p class="muted" style="margin-top:8px">Fuente principal</p><strong>{{ e.fuente_principal|default:"—" }}</strong>
+  </article>
+</section>
+
+<section class="dashboard-grid grid-2" style="margin-top:16px">
+  <article class="card">
+    <h2 class="card-title">Indicadores del actor</h2>
+    <div class="dashboard-grid grid-2">
+      {% include "dashboard/components/kpi_card.html" with label="Contratos" value=indicadores.n_contratos icon="📄" %}
+      {% include "dashboard/components/kpi_card.html" with label="Monto adjud. ($MM)" value=indicadores.monto_total icon="💰" %}
+      {% include "dashboard/components/kpi_card.html" with label="RCD declarado (t)" value=indicadores.rcd_declarado icon="♻️" %}
+      {% include "dashboard/components/kpi_card.html" with label="Comunas intervención" value=indicadores.comunas icon="📍" %}
+    </div>
+  </article>
+  <article class="card">
+    <h2 class="card-title">Recomendación metodológica</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-outline btn-small">Encuestar</button>
+      <button class="btn btn-outline btn-small">Entrevistar</button>
+      <button class="btn btn-outline btn-small">Visitar obra</button>
+      <button class="btn btn-outline btn-small">Monitorear</button>
+    </div>
+    {% if priorizacion %}<p class="muted" style="margin-top:12px">Recomendación calculada: <strong>{{ priorizacion.recomendacion }}</strong> · puntaje {{ priorizacion.puntaje_total }}{% if priorizacion.motivo %} · {{ priorizacion.motivo }}{% endif %}</p>{% endif %}
+  </article>
+</section>
+
+<section class="table-card" style="margin-top:16px">
+  <div class="table-header"><h2 class="card-title" style="margin:0">Contratos y obras asociadas</h2></div>
+  <table class="data-table">
+    <thead><tr><th>Contrato</th><th>Tipo obra</th><th>Comuna</th><th>Monto ($MM)</th><th>Estado</th><th>Potencial</th></tr></thead>
+    <tbody>
+      {% for c in contratos %}
+      <tr><td>{{ c.contrato_codigo }}</td><td>{{ c.tipo_obra }}</td><td>{{ c.comuna.nombre|default:"—" }}</td>
+        <td>{{ c.monto_mm|default:"—" }}</td><td>{{ c.estado }}</td><td>{{ c.potencial_rcd }}</td></tr>
+      {% empty %}<tr><td colspan="6" class="muted" style="padding:14px">Sin contratos registrados.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="table-card" style="margin-top:16px">
+  <div class="table-header"><h2 class="card-title" style="margin:0">Declaraciones de residuos</h2></div>
+  <table class="data-table">
+    <thead><tr><th>Método</th><th>Clasificación</th><th>Cantidad</th><th>Unidad</th><th>Destino</th></tr></thead>
+    <tbody>
+      {% for d in declaraciones %}
+      <tr><td>{{ d.get_metodo_display }}</td><td>{{ d.clasificacion.nombre|default:"—" }}</td>
+        <td>{{ d.cantidad }}</td><td>{{ d.unidad }}</td><td>{{ d.get_destino_display|default:"—" }}</td></tr>
+      {% empty %}<tr><td colspan="5" class="muted" style="padding:14px">Sin declaraciones.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
