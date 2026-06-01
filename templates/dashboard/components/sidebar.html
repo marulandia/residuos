@@ -5,11 +5,15 @@
     <span class="logo-title">RCD Aysén</span>
   </div>
   <nav class="nav-menu">
+    <a class="nav-item {% if active == 'esquema' %}is-active{% endif %}" href="{% url 'esquema' %}">🗺️ Esquema del modelo</a>
     <a class="nav-item {% if active == 'resumen' %}is-active{% endif %}" href="{% url 'resumen' %}">📊 Resumen</a>
+    <a class="nav-item {% if active == 'bloques' %}is-active{% endif %}" href="{% url 'bloques' %}">📑 Resultados del informe</a>
     <a class="nav-item {% if active == 'actores' %}is-active{% endif %}" href="{% url 'actores' %}">👥 Actores RCD</a>
     <a class="nav-item {% if active == 'muestra' %}is-active{% endif %}" href="{% url 'seleccion_muestra' %}">✅ Selección de muestra</a>
     <a class="nav-item {% if active == 'obras' %}is-active{% endif %}" href="{% url 'obras_publicas' %}">🛣️ Obras públicas</a>
     <a class="nav-item {% if active == 'edificacion' %}is-active{% endif %}" href="{% url 'edificacion' %}">🏢 Edificación</a>
     <a class="nav-item {% if active == 'proyeccion' %}is-active{% endif %}" href="{% url 'proyeccion' %}">📈 Proyección</a>
+    <a class="nav-item {% if active == 'trazabilidad' %}is-active{% endif %}" href="{% url 'trazabilidad' %}">🔎 Trazabilidad de destino</a>
+    <a class="nav-item {% if active == 'flourish' %}is-active{% endif %}" href="{% url 'flourish_panel' %}">📊 Gráficas Flourish</a>
   </nav>
 </aside>

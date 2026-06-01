@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Gráficas Flourish{% endblock %}
+{% block page_header %}
+<section class="page-header">
+  <div><h1 class="page-title">Gráficas Flourish</h1>
+  <p class="page-subtitle">{{ n_reg }}/{{ n_total }} registradas · cada gráfica con su CSV listo para importar</p></div>
+  <div class="region-badge">📊 Flourish</div>
+</section>
+{% endblock %}
+{% block content %}
+<section class="card" style="margin-bottom:16px">
+  <p style="margin:0 0 6px"><strong>Cómo publicar una gráfica en Flourish (1 vez por gráfica):</strong></p>
+  <ol class="muted" style="margin:0;padding-left:20px;font-size:.86rem">
+    <li>Descarga el <strong>CSV</strong> de la fila (o copia su URL).</li>
+    <li>En Flourish Studio: <em>New visualization</em> → plantilla sugerida → pestaña <em>Data</em> → <em>Import</em> el CSV.</li>
+    <li><em>Publish</em> y copia el <code>visualisation_id</code> de la URL (<code>.../visualisation/<strong>1234567</strong>/</code>).</li>
+    <li>Pégalo en <code>FLOURISH_VIZ["clave"]</code> de <code>config/settings.py</code> (o en <code>.env</code>). El embed reemplaza a las barras automáticamente.</li>
+  </ol>
+  <p class="muted" style="margin:8px 0 0;font-size:.82rem">Nota: Flourish no permite crear visualizaciones de forma automática vía API key (requiere el Studio); por eso este paso es manual una sola vez por gráfica. Mientras tanto, el dashboard muestra las barras nativas con los mismos datos.</p>
+</section>
+
+<section class="card">
+  <table class="data-table" style="width:100%">
+    <thead><tr><th>Gráfica</th><th>Clave</th><th>Plantilla sugerida</th><th>Datos</th><th>Estado</th></tr></thead>
+    <tbody>
+      {% for f in filas %}
+      <tr>
+        <td>{{ f.titulo }}</td>
+        <td><code>{{ f.clave }}</code></td>
+        <td class="muted">{{ f.tmpl }}</td>
+        <td><a class="btn btn-outline btn-small" href="{{ f.csv }}">CSV</a>
+            <a class="btn btn-outline btn-small" href="{{ f.json }}">JSON</a></td>
+        <td>{% if f.registrada %}<span class="badge badge-ok">✓ {{ f.viz_id }}</span>
+            {% else %}<span class="badge badge-pend">pendiente</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

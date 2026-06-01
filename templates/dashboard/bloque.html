@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load flourish_extras %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_header %}
+<section class="page-header">
+  <div><h1 class="page-title">{{ titulo }}</h1>
+  <p class="page-subtitle">{{ desc }}</p></div>
+  <a class="region-badge" href="{% url 'bloques' %}" style="text-decoration:none">← Índice de bloques</a>
+</section>
+{% endblock %}
+{% block content %}
+<section class="dashboard-grid grid-kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+  <article class="card"><span class="kpi-value" style="color:var(--color-success)">{{ calculado }}</span><span class="kpi-label">Calculados (datos reales)</span></article>
+  <article class="card"><span class="kpi-value" style="color:var(--color-warning)">{{ discrepancia }}</span><span class="kpi-label">Discrepancia vs informe</span></article>
+  <article class="card"><span class="kpi-value" style="color:var(--color-info)">{{ documentado }}</span><span class="kpi-label">Documentados (método)</span></article>
+  <article class="card"><span class="kpi-value" style="color:#6b7280">{{ en_construccion }}</span><span class="kpi-label">En construcción</span></article>
+</section>
+
+<section class="dashboard-grid" style="grid-template-columns:1fr;gap:14px">
+  {% for r in resultados %}
+  <article class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <h2 class="card-title" style="margin:0;flex:1">
+        <span class="muted" style="font-weight:400">#{{ r.n }}</span> · {{ r.titulo }}
+      </h2>
+      <span style="white-space:nowrap">
+        {% if r.estado == 'calculado' %}<span class="badge badge-ok">✓ calculado</span>
+        {% elif r.estado == 'discrepancia' %}<span class="badge badge-warn">⚠ discrepancia</span>
+        {% elif r.estado == 'documentado' %}<span class="badge badge-info">📝 documentado</span>
+        {% else %}<span class="badge badge-pend">🚧 en construcción</span>{% endif %}
+      </span>
+    </div>
+
+    {% if r.real or r.informe %}
+    <div style="display:flex;gap:24px;margin-top:10px;align-items:baseline">
+      <div><span class="muted" style="font-size:.72rem;text-transform:uppercase">Valor real</span><br>
+        <strong style="font-size:1.25rem">{% if r.real %}{{ r.real }} <span class="muted" style="font-size:.8rem;font-weight:400">{{ r.unidad }}</span>{% else %}—{% endif %}</strong></div>
+      {% if r.informe %}<div><span class="muted" style="font-size:.72rem;text-transform:uppercase">Informe</span><br>
+        <span class="muted" style="font-size:1.05rem">{{ r.informe }}</span></div>{% endif %}
+    </div>
+    {% endif %}
+
+    {% if r.viz %}
+    <div style="margin-top:12px">
+      {% include "dashboard/components/grafica.html" with clave=r.viz tipo=r.tipo titulo=r.titulo %}
+    </div>
+    {% endif %}
+
+    <details style="margin-top:10px">
+      <summary class="muted" style="cursor:pointer;font-size:.82rem">Método y texto metodológico</summary>
+      <p style="margin:8px 0 2px;font-size:.84rem"><strong>Cómo se calculó:</strong> {{ r.metodo }}</p>
+      <p class="muted" style="margin:2px 0;font-size:.84rem">{{ r.texto }}</p>
+      {% if r.nota %}<p class="muted" style="margin:6px 0 0;font-size:.78rem">ℹ️ {{ r.nota }}</p>{% endif %}
+    </details>
+
+    {% if r.detalle_url %}
+    <div style="margin-top:8px"><a class="btn btn-outline btn-small" href="{{ r.detalle_url }}">Ver detalle y gráfico →</a></div>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

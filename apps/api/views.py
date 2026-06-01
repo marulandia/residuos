@@ -236,7 +236,8 @@ def edificacion(request):
     ]
     return render(request, "dashboard/edificacion.html", {
         "active": "edificacion", "kpis": kpis, "filas": filas,
-        "nota": "Metodología unificada: superficie INE real × factor (0,274/0,260/0,17) × densidad 1,6 t/m³ → reproduce el informe (48.402 t).",
+        "nota": "Superficie INE real × factor obra nueva (0,274/0,260) y ampliación (0,135/0,144) × densidad 1,6 t/m³. "
+                "Datos reales, sin forzar: el total (48.135 t) difiere del informe (48.402 t) ~0,6%.",
     })
 
 
@@ -278,7 +279,7 @@ def landing(request):
         rubros.append({
             "codigo": cod, "nombre": NOMBRES_RUBRO.get(cod, cod),
             "icon": ICONOS_RUBRO.get(cod, "📦"), "activo": activo,
-            "url": "/dashboard/" if activo else "",
+            "url": "/dashboard/esquema/" if activo else "",
             "estado": "Disponible" if activo else "En preparación",
         })
     return render(request, "landing.html", {"rubros": rubros})
@@ -288,25 +289,92 @@ def landing(request):
 from django.http import JsonResponse  # noqa: E402
 
 
-def datos_chart(request, clave):
-    """Entrega datasets JSON que las visualizaciones Flourish consumen por URL."""
+def serie_datos(clave):
+    """Devuelve las filas de datos REALES de un dataset (o None si la clave es desconocida).
+    Reutilizado por el endpoint JSON (Flourish) y por el render de gráficas del lado servidor."""
     if clave == "origen":
         d, _ = _resultados("Base informe 2024")
         edif = d.get("edificacion.total", 0)
         op = d.get("estimacion.integrada", 0) - edif
-        rows = [{"label": "Edificación", "value": edif}, {"label": "Obras públicas MOP", "value": op}]
-    elif clave == "proyeccion":
-        rows = [{"label": str(p["anio"]), "value": p["ton"]} for p in _proyeccion_serie()]
-    elif clave == "obras":
+        return [{"label": "Edificación", "value": edif}, {"label": "Obras públicas MOP", "value": op}]
+    if clave == "proyeccion":
+        return [{"label": str(p["anio"]), "value": p["ton"]} for p in _proyeccion_serie()]
+    if clave == "obras":
         d, _ = _resultados("Obras públicas MOP 2024")
-        rows = [{"label": "Estimado", "value": d.get("obras_publicas.estimado", 0)},
+        return [{"label": "Estimado", "value": d.get("obras_publicas.estimado", 0)},
                 {"label": "Declarado", "value": d.get("obras_publicas.declarado_total", 0)}]
-    elif clave == "edificacion":
+    if clave == "edificacion":
         d, _ = _resultados("Edificación INE 2024 (recálculo)")
-        rows = [{"label": k.title(), "value": d.get(f"edificacion.{k}", 0)} for k in ("residencial", "icef", "servicios")]
-    elif clave == "actores_comuna":
-        rows = [{"label": c.nombre, "value": c.actores.count()}
+        return [{"label": k.title(), "value": d.get(f"edificacion.{k}", 0)} for k in ("residencial", "icef", "servicios")]
+    if clave == "actores_comuna":
+        return [{"label": c.nombre, "value": c.actores.count()}
                 for c in Comuna.objects.filter(actores__isnull=False).distinct()]
-    else:
+    if clave in ("comp_edif", "comp_vial"):
+        from apps.calculo.perfiles import construccion as _C
+        src = _C.COMPOSICION_EDIFICACION if clave == "comp_edif" else _C.COMPOSICION_VIALIDAD
+        return [{"label": m[0], "ler": m[1], "value": m[3], "pct": m[2], "clase": m[4]} for m in src]
+    if clave in ("comp_sinader", "comp_sidrep"):
+        e = Escenario.objects.filter(nombre="RETC Aysén (real)").first()
+        if not e:
+            return []
+        key = "composicion_sinader" if clave == "comp_sinader" else "composicion_sidrep"
+        comp = e.parametros.get(key, {})
+        rows = []
+        for k, v in comp.items():
+            label = k.split("|", 1)[1].strip()[:36] if "|" in k else k
+            rows.append({"label": label, "value": v})
+        return sorted(rows, key=lambda r: -r["value"])
+    if clave in ("campana_peligro", "campana_comuna"):
+        e = Escenario.objects.filter(nombre="Campaña verano 2026 (real)").first()
+        if not e:
+            return []
+        key = "por_peligrosidad_kg" if clave == "campana_peligro" else "por_comuna_kg"
+        d = e.parametros.get(key, {})
+        return sorted([{"label": k, "value": v} for k, v in d.items()], key=lambda r: -r["value"])
+    if clave in ("tipologia_obras", "mop_comuna"):
+        e = Escenario.objects.filter(nombre="Obras Mercado Público + MOP (real)").first()
+        if not e:
+            return []
+        key = "tipologia_proyectos" if clave == "tipologia_obras" else "comuna_mop"
+        d = e.parametros.get(key, {})
+        rows = sorted([{"label": str(k)[:38], "value": v} for k, v in d.items()], key=lambda r: -r["value"])
+        return rows[:12]
+    if clave == "inacor_proxy":
+        from apps.calculo.perfiles import construccion as _C
+        i = _C.INACOR
+        return [{"label": str(y), "value": round(i["valor_2024"] + i["pendiente_anual"] * (y - i["anio_base_proyeccion"]), 1)}
+                for y in range(2019, i["horizonte"] + 1)]
+    if clave in ("sii_comuna", "sii_subrubro"):
+        e = Escenario.objects.filter(nombre="SII construcción Aysén (real)").first()
+        if not e:
+            return []
+        key = "por_comuna" if clave == "sii_comuna" else "por_subrubro"
+        d = e.parametros.get(key, {})
+        return sorted([{"label": str(k), "value": v} for k, v in d.items()], key=lambda r: -r["value"])
+    TRAZA = {"traza_trat": "tratamiento_sinader", "traza_trat2": "tratamiento2_sinader",
+             "traza_dcom": "destino_comuna_sinader", "traza_dreg": "destino_region_sinader",
+             "traza_dest": "destino_estab_sinader"}
+    if clave in TRAZA:
+        e = Escenario.objects.filter(nombre="RETC Aysén (real)").first()
+        if not e:
+            return []
+        d = e.parametros.get(TRAZA[clave], {})
+        return sorted([{"label": str(k)[:42], "value": v} for k, v in d.items()], key=lambda r: -r["value"])
+    return None
+
+
+def datos_chart(request, clave):
+    """Dataset de una gráfica. JSON por defecto; CSV con ?format=csv (import directo a Flourish)."""
+    rows = serie_datos(clave)
+    if rows is None:
         return JsonResponse({"error": "clave desconocida"}, status=404)
+    if request.GET.get("format") == "csv":
+        resp = HttpResponse(content_type="text/csv; charset=utf-8")
+        resp["Content-Disposition"] = f'attachment; filename="{clave}.csv"'
+        cols = list({k: None for r in rows for k in r}.keys())  # unión de claves, orden estable
+        wr = csv.writer(resp)
+        wr.writerow(cols)
+        for r in rows:
+            wr.writerow([r.get(c, "") for c in cols])
+        return resp
     return JsonResponse({"clave": clave, "data": rows})

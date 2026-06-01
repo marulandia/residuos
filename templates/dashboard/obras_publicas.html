@@ -14,6 +14,7 @@
 <section class="dashboard-grid grid-2">
   <article class="card">
     <h2 class="card-title">Estimado vs declarado</h2>
+    {% include "dashboard/components/grafica.html" with clave="obras" tipo="bar" titulo="Estimado vs declarado" %}
     {% for b in comp %}
     <div class="bar-row" style="grid-template-columns:200px 1fr 90px"><span>{{ b.label }}</span>
       <span class="bar-track"><span class="bar-fill" style="width: {{ b.pct }}%"></span></span>

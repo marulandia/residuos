@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load flourish_extras %}
+{% block title %}Trazabilidad de destino RCD{% endblock %}
+{% block page_header %}
+<section class="page-header">
+  <div><h1 class="page-title">Trazabilidad de destino RCD</h1>
+  <p class="page-subtitle">Tratamiento, tipos de residuo y destino — RETC SINADER + SIDREP (datos reales, 2024)</p></div>
+  <a class="region-badge" href="{% url 'bloques' %}" style="text-decoration:none">📑 Resultados</a>
+</section>
+{% endblock %}
+{% block content %}
+<section class="dashboard-grid grid-kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+  {% for k in kpis %}{% include "dashboard/components/kpi_card.html" with label=k.label value=k.value icon=k.icon %}{% endfor %}
+</section>
+
+<section class="card" style="margin-bottom:16px;border-left:4px solid var(--color-warning)">
+  <p style="margin:0 0 8px"><strong>Hallazgo de trazabilidad (no peligrosos · SINADER):</strong> el 100% de los RCD declarados
+  (construcción, Aysén 2024) va a <strong>disposición final</strong> (0% valorización), y una parte se transporta fuera de la región
+  hacia la <strong>Región Metropolitana</strong>.</p>
+  <p style="margin:0"><strong>Cruce de peligrosos (SIDREP generación ↔ destinatarios):</strong> se generan
+  <strong>{{ cruce.generado|floatformat:2 }} t</strong> de RESPEL de construcción en Aysén, pero se reciben
+  <strong>{{ cruce.recibido|floatformat:1 }} t</strong> dentro de la región → <strong>{{ cruce.fuga|floatformat:0 }}% sale de Aysén</strong>
+  (no hay gestor RESPEL autorizado local). Conecta con los antecedentes de valorización (#103, Tarea 3 → Etapa 5).</p>
+</section>
+
+<section class="dashboard-grid" style="grid-template-columns:repeat(2,1fr);gap:14px">
+  {% for s in secciones %}
+  <article class="card">
+    <h2 class="card-title">{{ s.titulo }}</h2>
+    {% if s.chart %}
+      {% include "dashboard/components/grafica.html" with clave=s.viz tipo=s.tipo titulo=s.titulo %}
+    {% else %}
+      <p class="muted">🚧 Sin datos para esta dimensión.</p>
+    {% endif %}
+    <p class="muted" style="margin-top:8px;font-size:.8rem">{{ s.nota }}</p>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Esquema del modelo RCD{% endblock %}
+{% block page_header %}
+<section class="page-header">
+  <div><h1 class="page-title">Esquema del modelo de cálculo de RCD</h1>
+  <p class="page-subtitle">Estructura metodológica para cuantificación, contraste y proyección · se puebla con datos reales</p></div>
+  <div class="region-badge">📍 Región de Aysén</div>
+</section>
+{% endblock %}
+{% block content %}
+
+<div class="esquema-flow">
+
+  <!-- 1 -->
+  <section class="paso">
+    <header class="paso-h"><span class="paso-n">1</span> Fuentes de entrada</header>
+    <div class="paso-b">
+      <div class="mini"><strong>🏛️ Administrativas</strong><br>SII, MINVU, DOM, Transparencia</div>
+      <div class="mini"><strong>🏢 Productivas</strong><br>INE permisos, Censo 2024, Mercado Público, MOP, BIP/SNI</div>
+      <div class="mini"><strong>♻️ Residuos</strong><br>SINADER, SIDREP, Plan RCD MOP</div>
+      <div class="mini"><strong>👷 Terreno</strong><br>encuestas, entrevistas, visitas, campaña verano/invierno</div>
+      <div class="mini muted">Base integrada de información primaria y secundaria</div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="paso">
+    <header class="paso-h"><span class="paso-n">2</span> Variables y unidades</header>
+    <div class="paso-b">
+      <div class="mini"><strong>A) Edificación</strong><br>superficie autorizada (m²) · tipo de obra · materialidad · residencial / no residencial / ampliación</div>
+      <div class="mini"><strong>B) Obras públicas</strong><br>inversión anualizada ($MM) · tipología · contrato / cartera MOP · localización comunal</div>
+      <div class="mini muted">Apoyos de contexto: PIB construcción, ocupados, ejecución MOP</div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="paso">
+    <header class="paso-h"><span class="paso-n">3</span> Factores de generación</header>
+    <div class="paso-b">
+      {% for nombre, valor, u in factores %}
+      <div class="mini factor"><span>{{ nombre }}</span><strong>{{ valor }} <span class="muted">{{ u }}</span></strong></div>
+      {% endfor %}
+      <div class="mini muted">⚙️ Factores editables para sensibilidad y escenarios</div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="paso">
+    <header class="paso-h"><span class="paso-n">4</span> Motor de cálculo</header>
+    <div class="paso-b">
+      <div class="mini formula"><strong>① RCD edificación</strong><br>superficie (m²) × factor (m³/m²) × densidad</div>
+      <div class="mini formula"><strong>② RCD obras públicas</strong><br>inversión anualizada ($MM) × factor (ton/$MM)</div>
+      <div class="mini muted">🔄 Conversión y homologación: m², m³, kg, ton, tipologías, comunas y categorías de residuos</div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="paso">
+    <header class="paso-h"><span class="paso-n">5</span> Resultados año base 2024</header>
+    <div class="paso-b">
+      <div class="mini dato"><span>🏢 Edificación estimada</span><strong>{{ edif_total|floatformat:0 }} t</strong>
+        <div class="muted">Residencial {{ edif_res|floatformat:0 }} t · No residencial {{ edif_nores|floatformat:0 }} t</div></div>
+      <div class="mini dato"><span>🛣️ Obras públicas MOP estimadas</span><strong>{{ obras_est|floatformat:0 }} t</strong></div>
+      <div class="mini dato destacado"><span>Estimación integrada 2024</span><strong>{{ integrada|floatformat:0 }} t</strong></div>
+      <div class="mini"><strong>Declaración formal</strong>
+        {% for nombre, val in declarados %}<div class="factor"><span>{{ nombre }}</span><strong>{{ val|floatformat:2 }} t</strong></div>{% endfor %}
+        <div class="factor" style="border-top:1px solid var(--color-border);margin-top:4px"><span>Total declarados</span><strong>{{ declarado_total|floatformat:0 }} t</strong></div></div>
+      <div class="mini muted">Comparación estimado vs declarado = <strong>brecha de trazabilidad</strong></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="paso">
+    <header class="paso-h"><span class="paso-n">6</span> Línea base, comparación y proyección</header>
+    <div class="paso-b">
+      <div class="mini dato destacado"><span>A · Línea base mixta 2024</span><strong>{{ linea_base|floatformat:0 }} t/año</strong>
+        <div class="muted">Edificación estimada + MOP declarado</div></div>
+      <div class="mini"><strong>B · INACOR-proxy</strong><br>superficie autorizada · ejecución presupuestaria MOP · ocupados construcción
+        <div class="muted">Pesos: {{ inacor.pesos.superficie_ine }} / {{ inacor.pesos.ejecucion_mop }} / {{ inacor.pesos.ocupados }}</div></div>
+      <div class="mini"><strong>C · Proyección tendencial 2024–2044</strong>
+        {% for p in proy %}<div class="factor"><span>{{ p.anio }}</span><strong>{{ p.ton|floatformat:0 }} t</strong></div>{% endfor %}</div>
+    </div>
+  </section>
+
+</div>
+
+<section class="card salida-card">
+  <strong>🎯 Salida del modelo:</strong>
+  <span>🏗️ generación estimada por tipo de obra</span> ·
+  <span>✅ contraste con declaración formal</span> ·
+  <span>🔍 brecha de trazabilidad</span> ·
+  <span>📈 proyección futura de RCD</span>
+</section>
+
+<section style="margin-top:18px">
+  <h2 class="card-title">Resultados detallados por bloque</h2>
+  <p class="muted">El esquema deriva en los 6 bloques de resultados (103 resultados con su método, valor real vs informe y gráfica).</p>
+  <div class="dashboard-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:8px">
+    {% for b in bloques %}
+    <a class="card bloque-link" href="{% url 'bloque' b.slug %}">{{ b.titulo }} →</a>
+    {% endfor %}
+    <a class="card bloque-link" href="{% url 'bloques' %}"><strong>📑 Ver índice completo →</strong></a>
+    <a class="card bloque-link" href="{% url 'trazabilidad' %}"><strong>🔎 Trazabilidad de destino →</strong></a>
+  </div>
+</section>
+{% endblock %}

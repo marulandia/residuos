@@ -138,3 +138,136 @@ COMUNAS_AYSEN = [
     "Coyhaique", "Aysén", "Cisnes", "Cochrane", "Chile Chico",
     "Río Ibáñez", "Tortel", "O'Higgins", "Guaitecas", "Lago Verde",
 ]
+
+# ===========================================================================
+# 5. CATÁLOGO CONSOLIDADO DE PARÁMETROS — "carpeta de datos informe preliminar"
+#    Fuente: catalogo_parametros_calculo_RCD_Aysen.(md/xlsx), Tablas_RCD_Aysen_
+#    Consolidado.xlsx, Tabla_Materiales_RCD_Aysen_2024.xlsx,
+#    Sensibilidad_RCD_Aysen_2024.xlsx, timeline_proyectos_MOP_aysen.xlsx.
+#    Son DATOS adicionales; NO alteran la cadena verificada (48.402 / 175.915 /
+#    409.576). Documentan rangos, composición, sensibilidad y cartera futura.
+# ===========================================================================
+
+# --- 5.1 Factores de ampliación DESAGREGADOS (catálogo §2 y §6) -------------
+# El informe consolidado separa ampliación residencial de no residencial.
+# (El path Tabla_Materiales / línea base oficial usa el flat 0,17 → ver FACTORES;
+#  estos son los del Consolidado "ADOPTADO", con su propia superficie.)
+FACTORES_AMPLIACION = {
+    "residencial":     {"valor": 0.135, "min": 0.058, "max": 0.198, "unidad": "m3/m2"},
+    "no_residencial":  {"valor": 0.144, "min": 0.061, "max": 0.196, "unidad": "m3/m2"},  # ICEF + servicios
+}
+
+# --- 5.2 Tipologías del parque habitacional (Censo) y su FG (catálogo §4) ----
+# participación en el parque + factor volumétrico aplicado por tipología.
+TIPOLOGIAS_PARQUE = [
+    # (codigo, nombre,                         participacion, fg_m3_m2)
+    ("T1", "Tabique madera forrado (liviana)",      0.846, 0.274),
+    ("T2", "Albañilería (ladrillo/bloque)",         0.098, 0.290),
+    ("T3", "Hormigón armado / prefabricado",        0.031, 0.255),
+    ("T4", "Adobe / tierra",                        0.012, 0.145),
+    ("T5", "Metal / acero",                         0.007, 0.230),
+    ("T6", "Otro material",                         0.004, 0.230),
+    ("T7", "Mixto",                                 0.002, 0.260),
+]
+
+# --- 5.3 Superficie y resultado CONSOLIDADO 2024 (Tablas_RCD_Aysen / 4 y 5) --
+# Difiere de la base INE/Tabla_Materiales por incluir 66.800 m² SERVIU (dic-2024)
+# en vivienda nueva. RCD edificación consolidado = 49.388 t (escenario adoptado
+# 49.781 t). La línea base oficial del informe (175.915) usa 48.402, no este.
+CONSOLIDADO_2024 = {
+    "superficie_m2": {
+        "obras_nuevas": {"vivienda": 94530, "icef": 5014, "servicios": 9221, "otros": 367},  # incl. 66.800 SERVIU
+        "ampliaciones": {"vivienda": 2845, "icef": 4070, "servicios": 1318, "otros": 80},
+        "total": 117445,
+    },
+    "rcd_m3": 30868,           # Σ detallado 5_RCD_2024
+    "rcd_ton_detallado": 49388,  # con densidad 1,6
+    "rcd_ton_adoptado": 49781,   # escenario "Aysén BU central → ADOPTADO"
+    "escenarios_ton": {          # 5_RCD_2024, sobre el m³ → ton 1,6
+        "ds27_normativo":   53647,
+        "bu_central":       49781,   # adoptado
+        "bu_minimo_p10":    38712,
+        "bu_maximo_p90":    69248,
+    },
+    "fg_otros": 0.26,
+}
+
+# --- 5.4 Composición de RCD por material (Tabla_Materiales_RCD_Aysen_2024) ---
+# Habilita el módulo de composición. Ton = total_segmento × participación.
+# Edificación total 48.402 t (base Tabla_Materiales).
+COMPOSICION_EDIFICACION = [
+    # (material,                        ler,                  pct,   ton,   clase)
+    ("Madera",                          "17 02 01",           29.6, 14327, "no_inerte"),
+    ("Hormigón y morteros",             "17 01 01/17 01 07",  20.1,  9729, "inerte"),
+    ("Tierra y excavación",             "17 05 04",           16.4,  7938, "inerte"),
+    ("Yeso / placas",                   "17 08 02",           11.3,  5469, "no_inerte"),
+    ("Aislantes",                       "17 06 04",            5.4,  2614, "no_inerte"),
+    ("Metales (acero/cobre)",           "17 04 05/17 04 01",   5.0,  2420, "no_inerte"),
+    ("Plásticos",                       "17 02 03",            3.7,  1791, "no_inerte"),
+    ("Otros (mixtos)",                  "17 09 04",            3.4,  1646, "no_inerte"),
+    ("Mampostería / cerámicos",         "17 01 02/17 01 03",   2.0,   968, "inerte"),
+    ("Vidrio",                          "17 02 02",            2.0,   968, "inerte"),
+    ("Papel y cartón",                  "15 01 01",            1.0,   484, "no_inerte"),
+]
+# Obras viales MOP total 129.557 t (ORD DGOP N°331).
+COMPOSICION_VIALIDAD = [
+    ("Tierra y piedras",                       "17 05 04",            98.80, 127812, "inerte"),
+    ("Mezclas hormigón/cerám. c/peligrosas",   "17 01 06",             0.47,    608, "inerte_peligroso"),
+    ("Hormigón",                               "17 01 01",             0.33,    427, "inerte"),
+    ("Residuos biodegradables (poda)",         "20 02 01",             0.27,    348, "no_inerte"),
+    ("Madera (encofrados, señalética)",        "17 02 01",             0.06,     78, "no_inerte"),
+    ("Metales",                                "17 04 05",             0.04,     52, "no_inerte"),
+    ("Residuos peligrosos (aceites, filtros)", "13 07 01/15 02 02",    0.03,     39, "peligroso"),
+    ("Otros / mixtos",                         "17 09 04",             0.03,    193, "no_inerte"),
+]
+
+# --- 5.5 Densidades NCh3562 (catálogo §3) — conversión m³↔ton por material ---
+DENSIDADES_NCH3562_KG_M3 = {
+    "hormigon": 2400, "mortero_cemento": 2000, "ladrillo": 1000, "ceramica": 1000,
+    "madera_pino": 410, "tableros_madera": 850, "yeso_carton": 650, "fibrocemento": 920,
+    "vidrio_plano": 2500, "acero": 7850, "fierro_construccion": 920, "pvc": 930,
+    "arena_seca": 1700, "grava": 1550, "tierra_seca": 1500,
+    "escombro_limpio": 1200, "escombro_mixto": 1000,  # NCh3562 D.2
+    "poliestireno_expandido": 15, "lana_vidrio": 40,
+}
+ESPONJAMIENTO_MIN_PCT = 30  # NCh3562 D.1 — ajuste de volumen aparente
+
+# --- 5.6 Cartera MOP futura (timeline_proyectos_MOP_aysen.xlsx) -------------
+# Monto anual de contratos MOP × factor vialidad 3,03 → RCD bottom-up por año.
+# Alternativa de proyección de obras públicas frente al índice INACOR.
+MOP_TIMELINE_PROYECTOS = [
+    # (anio, monto_mm, rcd_ton @3,03)
+    (2026,  90220.31, 273368),
+    (2027, 156282.11, 473535),
+    (2028, 251696.88, 762642),
+    (2029, 177109.02, 536640),
+    (2030, 149838.94, 454012),
+    (2031, 140758.42, 426498),
+]
+
+# --- 5.7 Análisis de sensibilidad (Sensibilidad_RCD_Aysen_2024.xlsx) --------
+# OJO: esta hoja usa densidad 1,35 t/m³ y superficie 144.096 m² (≠ consolidado
+# 1,6 / 117.445). Se conserva como ESCENARIO de sensibilidad, no como base.
+SENSIBILIDAD = {
+    "densidad_usada_t_m3": 1.35,
+    "parametros": {
+        # clave: (central, min, max, unidad)
+        "P1_factor_vialidad":   (3.03,   2.30,   4.20,   "ton/$MM"),
+        "P2_factor_edificacion":(0.274,  0.23,   0.32,   "m3/m2"),
+        "P3_monto_portafolio":  (105881, 85000,  130000, "$MM"),
+        "P4_superficie_edif":   (144096, 110000, 180000, "m2"),
+    },
+    # Análisis OAT: impacto (ton) de mover cada parámetro min↔max sobre base 154.908
+    "oat_impacto_ton": {
+        "P1_factor_vialidad":   80469,
+        "P3_monto_portafolio":  54540,
+        "P4_superficie_edif":   25893,
+        "P2_factor_edificacion":17507,
+    },
+    # Escenarios combinados (RCD total ton)
+    "combinados_total_ton": {
+        "central":   128328,
+        "todo_bajo":  78200,
+        "todo_alto": 218400,
+    },
+}

@@ -1,0 +1,67 @@
+# Ficha de la base: RETC — SINADER + SIDREP (declaración formal de residuos)
+# Registro de Emisiones y Transferencias de Contaminantes. Fuente transversal:
+# alimenta la declaración formal de RCD (no peligrosos SINADER + peligrosos SIDREP).
+codigo: RETC-SINADER-SIDREP
+titulo: "RETC — generación declarada de residuos (SINADER no peligrosos, SIDREP peligrosos)"
+institucion: "MMA — RETC (datos.retc.cl / CKAN)"
+transversal: true
+rol: residuos                       # declaración formal para contraste vs estimación
+periodo: "2019-2024"
+cobertura: nacional                 # se filtra a región de Aysén
+
+archivos:
+  - nombre: sinader/gi-sinader-*-ckan.(csv|xlsx)
+    formato: csv/xlsx
+    descripcion: "Generación industrial SINADER (no peligrosos). 2024 con LER, mes y rubro."
+    mapea_a: "Escenario 'RETC Aysén (real)' → sinader.* + composicion_sinader (por capítulo LER)"
+  - nombre: sidrep/gen-sidrep-*-ckan.(csv|xlsx)
+    formato: csv/xlsx
+    descripcion: "Generación SIDREP (peligrosos). Trae peligrosidad, contaminantes, rubro, CIIU."
+    mapea_a: "Escenario 'RETC Aysén (real)' → sidrep.* + composicion_sidrep (por peligrosidad)"
+  - nombre: "Destinatarios / Generación municipal / IRAR (no peligrosos) y dest. peligrosos"
+    formato: xlsx
+    descripcion: "Complementarias (destino, municipal, almacenamiento). No usadas aún."
+    mapea_a: "—"
+
+campos:
+  - {nombre: region,             descripcion: "Región (filtro Aysén)",          unidad: "-",  tipo: texto,  rol_columna: territorio}
+  - {nombre: comuna,             descripcion: "Comuna (normalizada)",           unidad: "-",  tipo: texto,  rol_columna: territorio}
+  - {nombre: rubro,              descripcion: "Rubro económico (Construcción)", unidad: "-",  tipo: texto,  rol_columna: metadato}
+  - {nombre: ciiu4_id,           descripcion: "CIIU (41/42/43 = construcción)", unidad: "-",  tipo: texto,  rol_columna: metadato}
+  - {nombre: rut_razon_social,   descripcion: "RUT/razón social del generador", unidad: "-",  tipo: texto,  rol_columna: actor}
+  - {nombre: cantidad_toneladas, descripcion: "Cantidad declarada",             unidad: t,    tipo: numero, rol_columna: variable}
+  - {nombre: LER,                descripcion: "Código LER (solo SINADER)",       unidad: "-",  tipo: texto,  rol_columna: clasificacion}
+  - {nombre: peligrosidad,       descripcion: "Clase de peligrosidad (SIDREP)",  unidad: "-",  tipo: texto,  rol_columna: clasificacion}
+
+# Normalización aplicada por el importador (importar_retc):
+normalizacion:
+  region_match: "contiene 'aysén' | 'aisén' | 'ibañez' (región = 'Aysén del Gral. Carlos Ibañez del Campo')"
+  comunas: "Coihaique→Coyhaique; mojibake AysÃ©n→Aysén; se descartan filas fuera de las 10 comunas (p. ej. Puerto Varas)"
+  toneladas: "parseo robusto: numérico (xlsx) vs formato chileno (csv)"
+
+usos:
+  - rubro: CONSTRUC
+    variable: cantidad_toneladas
+    ecuacion: declaracion
+    produce: "Declaración formal SINADER (#70/#83) y SIDREP (#30/#31/#71/#84)"
+  - rubro: CONSTRUC
+    variable: "tratamiento_n1/n2 + trazabilidad__comuna/region/establecimiento"
+    ecuacion: trazabilidad
+    produce: "Trazabilidad de destino (página /dashboard/trazabilidad/) y valorización (#103)"
+
+# Hallazgo de trazabilidad (SINADER construcción Aysén 2024):
+trazabilidad_destino:
+  tratamiento: "100% Eliminación / Disposición final (0% valorización)"
+  fuga_regional: "135,72 t (de 344,55) se transportan a la Región Metropolitana"
+  destinos: "ICAFAL-L y D, Servicios Bahamonde, CEMARC Coyhaique"
+
+# Reconciliación (memoria no-forzar-datos-reales):
+notas_reconciliacion:
+  - "2024 construcción reproduce el informe EXACTO: SINADER 344,55 t · SIDREP 15,37 t (sin forzar)."
+  - "Recuentos SIDREP construcción: real 2 empresas / 7 registros vs informe 10 / 61
+     → se marca discrepancia (el informe pudo incluir 'actividades vinculadas' más amplias)."
+
+confiabilidad: alta
+responsable_carga: "felipeazs@gmail.com"
+fecha_carga: "2026-06-01"
+estado_uso: USADA

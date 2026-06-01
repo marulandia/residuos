@@ -1,0 +1,12 @@
+{% comment %}
+  Gráfica interactiva estilo Flourish (Plotly.js), alimentada por datos reales.
+  Uso: {% include "dashboard/components/grafica.html" with clave="comp_edif" tipo="treemap" titulo="..." %}
+  - 'clave' = clave del dataset en /dashboard/api/datos/<clave>/
+  - 'tipo'  = bar | barh | donut | pie | line | area | treemap
+{% endcomment %}
+{% if clave %}
+<div class="plotly-chart" data-grafica="{{ clave }}" data-tipo="{{ tipo|default:'bar' }}"
+     style="width:100%;height:300px" role="img" aria-label="{{ titulo }}">
+  <p class="muted" style="font-size:.8rem">Cargando gráfica…</p>
+</div>
+{% endif %}

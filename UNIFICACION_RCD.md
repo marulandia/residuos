@@ -114,3 +114,31 @@ Así los valores **no son números pegados**: cada uno es reproducible desde su 
 | Densidad bottom-up (solo factor) | 0,340 t/m³ |
 | Factor vialidad | 3,03 ton/$MM (publicado; calibración da 1,56 — aclarar α) |
 | Superficie edificación 2024 | INE real (nueva + ampliada por destino) |
+
+---
+
+## Anexo — Catálogo consolidado de parámetros (carpeta "informe preliminar")
+
+Aporte de `catalogo_parametros_calculo_RCD_Aysen` + planillas asociadas, integrado
+al perfil del modelo (`apps/calculo/perfiles/construccion.py §5`):
+
+- **Composición material** (`COMPOSICION_EDIFICACION` 48.402 t / `COMPOSICION_VIALIDAD`
+  129.557 t, con código LER e inerte/no-inerte) → habilita el módulo de composición.
+- **Tipologías del parque** (`TIPOLOGIAS_PARQUE`, Censo): T1 84,6 % … T7 0,2 %.
+- **Densidades NCh3562** por material (`DENSIDADES_NCH3562_KG_M3`) → conversión m³↔ton.
+- **Cartera MOP 2026–2031** (`MOP_TIMELINE_PROYECTOS`, monto × 3,03) → proyección
+  *bottom-up* de obras públicas, alternativa al índice INACOR.
+- **Sensibilidad P1–P4 + OAT + escenarios combinados** (`SENSIBILIDAD`).
+
+### Inconsistencia adicional fijada: edificación 48.402 vs 49.781 t
+
+El propio informe tiene **dos** totales de edificación:
+
+| Fuente | Total | Por qué |
+|---|---|---|
+| Tabla_Materiales / INE | **48.402 t** | superficie INE, ampliaciones 0,17 — **es la que entra a la línea base 175.915** |
+| Consolidado "ADOPTADO" | 49.388 / 49.781 t | suma 66.800 m² SERVIU a vivienda nueva (→94.530) y usa ampliaciones 0,135/0,144 |
+
+**Adoptado:** se mantiene **48.402 t** como base (consistente con la línea base oficial
+y la cadena verificada). El path del Consolidado queda documentado en `CONSOLIDADO_2024`
+como escenario alternativo (con su superficie SERVIU-aumentada), no como base.

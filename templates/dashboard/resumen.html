@@ -14,7 +14,7 @@
 <section class="dashboard-grid grid-2">
   <article class="card">
     <h2 class="card-title">Generación estimada 2024 por origen</h2>
-    {% include "dashboard/components/flourish.html" with viz=FLOURISH_VIZ.origen titulo="Generación por origen" data_url="/dashboard/api/datos/origen/" %}
+    {% include "dashboard/components/grafica.html" with clave="origen" tipo="donut" titulo="Generación por origen" %}
     {% for b in origen %}
     <div class="bar-row"><span>{{ b.label }}</span>
       <span class="bar-track"><span class="bar-fill" style="width: {{ b.pct }}%"></span></span>
@@ -24,7 +24,7 @@
   </article>
   <article class="card">
     <h2 class="card-title">Proyección tendencial 2024–2044</h2>
-    {% include "dashboard/components/flourish.html" with viz=FLOURISH_VIZ.proyeccion titulo="Proyección 2024–2044" data_url="/dashboard/api/datos/proyeccion/" %}
+    {% include "dashboard/components/grafica.html" with clave="proyeccion" tipo="line" titulo="Proyección 2024–2044" %}
     <ol class="rank-list">
       {% for p in serie %}
       <li><span class="rank-num">{{ p.anio }}</span><span></span><span></span><strong>{{ p.ton|floatformat:0 }} t</strong></li>

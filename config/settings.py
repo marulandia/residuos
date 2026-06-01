@@ -21,8 +21,15 @@ ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "*").split(",")
 FLOURISH_API_KEY = os.environ.get("FLOURISH_API_KEY", "")
 # Mapa clave_de_gráfico → visualisation_id publicado en Flourish.
 # Vacío = se muestra el marcador con el endpoint de datos hasta crear la viz.
+# Mapa clave_de_dataset → visualisation_id publicado en Flourish.
+# Vacío = se muestran las barras nativas + el endpoint de datos (CSV/JSON) para crear la viz.
+# Pega aquí el id de cada visualización creada en Flourish Studio (panel /dashboard/flourish/).
 FLOURISH_VIZ = {
     "origen": "", "proyeccion": "", "obras": "", "edificacion": "", "actores_comuna": "",
+    "comp_edif": "", "comp_vial": "", "comp_sinader": "", "comp_sidrep": "",
+    "campana_comuna": "", "campana_peligro": "", "tipologia_obras": "", "mop_comuna": "",
+    "inacor_proxy": "", "sii_comuna": "", "sii_subrubro": "",
+    "traza_trat": "", "traza_dreg": "", "traza_dcom": "", "traza_dest": "",
 }
 
 INSTALLED_APPS = [

@@ -11,6 +11,10 @@
 <section class="dashboard-grid grid-kpis" style="grid-template-columns:repeat(4,1fr)">
   {% for k in kpis %}{% include "dashboard/components/kpi_card.html" with label=k.label value=k.value icon=k.icon %}{% endfor %}
 </section>
+<section class="card" style="margin-bottom:16px">
+  <h2 class="card-title">Edificación por segmento (t)</h2>
+  {% include "dashboard/components/grafica.html" with clave="edificacion" tipo="bar" titulo="Edificación por segmento" %}
+</section>
 <section class="table-card">
   <div class="table-header"><h2 class="card-title" style="margin:0">Edificación por segmento</h2></div>
   <table class="data-table">

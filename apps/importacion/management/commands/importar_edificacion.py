@@ -3,11 +3,13 @@ python manage.py importar_edificacion [--anio 2024] [--densidad 1.6]
 
 RCD de edificación desde permisos INE, superficie NUEVA + AMPLIADA por destino,
 con ICEF y Servicios SEPARADOS:
-  A1 Residencial (viviendas)   factor 0,274
-  A2a ICEF                     factor 0,260
-  A2b Servicios                factor 0,260
-  C  Ampliaciones (por destino) factor 0,17
-  → m³ → ton (× densidad 1,6).  Reproduce el informe.
+  A1 Residencial (viviendas)   obra nueva 0,274 · ampliación 0,135
+  A2a ICEF                     obra nueva 0,260 · ampliación 0,144
+  A2b Servicios                obra nueva 0,260 · ampliación 0,144
+  → m³ → ton (× densidad 1,6).
+
+Usa los factores REALES del catálogo (no se fuerza la coincidencia con el informe;
+si difiere, el dashboard lo marca como discrepancia). Ver perfil §5.1.
 """
 import glob
 import warnings
@@ -61,16 +63,18 @@ class Command(BaseCommand):
         anio, dens = o["anio"], o["densidad"]
         nuevas = _leer_ine("*obras-nuevas*.xlsx", anio)
         ampl = _leer_ine("*ampliaciones*.xlsx", anio)
-        f_ampl = float(P.FACTORES["ampliaciones"]["valor"])  # 0,17
+        # Factores de ampliación REALES desagregados (perfil §5.1), por destino.
+        fa_res = float(P.FACTORES_AMPLIACION["residencial"]["valor"])     # 0,135
+        fa_nor = float(P.FACTORES_AMPLIACION["no_residencial"]["valor"])  # 0,144
 
-        # destino: (sup_nueva, sup_ampliada, factor_obra_nueva)
+        # destino: (sup_nueva, sup_ampliada, factor_obra_nueva, factor_ampliacion)
         segmentos = {
-            "residencial": (nuevas["viviendas"], ampl["viviendas"], float(P.FACTORES["residencial"]["valor"])),
-            "icef":        (nuevas["icef"],      ampl["icef"],      float(P.FACTORES["no_residencial"]["valor"])),
-            "servicios":   (nuevas["servicios"], ampl["servicios"], float(P.FACTORES["no_residencial"]["valor"])),
+            "residencial": (nuevas["viviendas"], ampl["viviendas"], float(P.FACTORES["residencial"]["valor"]),    fa_res),
+            "icef":        (nuevas["icef"],      ampl["icef"],      float(P.FACTORES["no_residencial"]["valor"]), fa_nor),
+            "servicios":   (nuevas["servicios"], ampl["servicios"], float(P.FACTORES["no_residencial"]["valor"]), fa_nor),
         }
-        sup = {k: sn + sa for k, (sn, sa, _f) in segmentos.items()}
-        vol = {k: sn * f + sa * f_ampl for k, (sn, sa, f) in segmentos.items()}
+        sup = {k: sn + sa for k, (sn, sa, _f, _fa) in segmentos.items()}
+        vol = {k: sn * f + sa * fa for k, (sn, sa, f, fa) in segmentos.items()}
         ton = {k: vol[k] * dens for k in vol}
         total = sum(ton.values())
 
@@ -86,7 +90,8 @@ class Command(BaseCommand):
             descripcion="Recálculo INE — ICEF y servicios separados; superficie nueva + ampliada.",
             usuario="importador",
             parametros={"densidad_ton_m3": dens, "superficie_m2": sup,
-                        "factores": {"residencial": segmentos["residencial"][2], "no_residencial": segmentos["icef"][2], "ampliaciones": f_ampl}})
+                        "factores": {"residencial": segmentos["residencial"][2], "no_residencial": segmentos["icef"][2],
+                                     "ampliacion_residencial": fa_res, "ampliacion_no_residencial": fa_nor}})
         vp = VariablesProduccion.objects.create(rubro=construc, campana=campana, datos={"superficie_m2": sup})
 
         for seg in ton:

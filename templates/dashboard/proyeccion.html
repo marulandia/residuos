@@ -14,6 +14,7 @@
 <section class="dashboard-grid grid-2">
   <article class="card">
     <h2 class="card-title">Trayectoria 2024–2044</h2>
+    {% include "dashboard/components/grafica.html" with clave="proyeccion" tipo="line" titulo="Trayectoria 2024–2044" %}
     {% for b in bars %}
     <div class="bar-row"><span>{{ b.label }}</span>
       <span class="bar-track"><span class="bar-fill" style="width: {{ b.pct }}%"></span></span>

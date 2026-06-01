@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Resultados del informe RCD{% endblock %}
+{% block page_header %}
+<section class="page-header">
+  <div><h1 class="page-title">Resultados del informe RCD</h1>
+  <p class="page-subtitle">103 resultados en 6 bloques · valor real (datos cargados) vs informe + método</p></div>
+  <div class="region-badge">📍 Región de Aysén</div>
+</section>
+{% endblock %}
+{% block content %}
+<section class="card" style="margin-bottom:16px">
+  <p class="muted">Cada resultado se calcula con los <strong>datos reales</strong> cargados. Estados:
+  <span class="badge badge-ok">✓ calculado</span> coincide o es definicional ·
+  <span class="badge badge-warn">⚠ discrepancia</span> difiere del informe (no se fuerza) ·
+  <span class="badge badge-pend">🚧 en construcción</span> cuantificable, falta ingesta ·
+  <span class="badge badge-info">📝 documentado</span> resultado metodológico (se entrega su texto).</p>
+</section>
+<section class="dashboard-grid" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px">
+  {% for b in bloques %}
+  <a class="card" href="{% if b.slug == 'tarea3' %}#{% else %}{% url 'bloque' b.slug %}{% endif %}"
+     style="text-decoration:none;color:inherit;display:block">
+    <h2 class="card-title" style="min-height:48px">{{ b.titulo }}</h2>
+    <p class="muted" style="min-height:54px;font-size:.84rem">{{ b.desc }}</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+      {% if b.calculado %}<span class="badge badge-ok">{{ b.calculado }} ✓</span>{% endif %}
+      {% if b.discrepancia %}<span class="badge badge-warn">{{ b.discrepancia }} ⚠</span>{% endif %}
+      {% if b.documentado %}<span class="badge badge-info">{{ b.documentado }} 📝</span>{% endif %}
+      {% if b.en_construccion %}<span class="badge badge-pend">{{ b.en_construccion }} 🚧</span>{% endif %}
+    </div>
+    <p class="muted" style="margin-top:8px;font-size:.8rem">{{ b.total }} resultado{{ b.total|pluralize }} →</p>
+  </a>
+  {% endfor %}
+</section>
+{% endblock %}

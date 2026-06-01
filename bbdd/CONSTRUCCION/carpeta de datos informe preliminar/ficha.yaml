@@ -1,0 +1,58 @@
+# Ficha de la base: CATÁLOGO CONSOLIDADO DE PARÁMETROS RCD (informe preliminar)
+# Conjunto de planillas que consolidan TODOS los parámetros de cálculo del
+# informe RCD: factores, densidades, composición material, sensibilidad y
+# cartera MOP futura. Es la fuente de calibración del modelo, no de variables.
+codigo: RCD-CATALOGO-PARAMETROS
+titulo: "Catálogo consolidado de parámetros de cálculo RCD"
+institucion: "Bioaqua (consolidación informe Etapa 4)"
+transversal: false
+rol: parametros                     # calibra el motor; no aporta VP territoriales
+periodo: "2024"
+cobertura: regional
+
+archivos:
+  - nombre: catalogo_parametros_calculo_RCD_Aysen.xlsx
+    formato: xlsx
+    descripcion: "Catálogo maestro (10 secciones) + hojas 10_XLSX_raw y 11_PDF_extractos (trazabilidad)."
+    mapea_a: "apps/calculo/perfiles/construccion.py §1–§5 (todo el perfil)"
+  - nombre: Tablas_RCD_Aysen_Consolidado.xlsx
+    formato: xlsx
+    descripcion: "Parque habitacional, inventario materiales, superficie 2024 y RCD 2024 (escenarios)."
+    mapea_a: "TIPOLOGIAS_PARQUE, CONSOLIDADO_2024"
+  - nombre: Tabla_Materiales_RCD_Aysen_2024.xlsx
+    formato: xlsx
+    descripcion: "Composición por material (LER) de edificación (48.402 t) y vialidad MOP (129.557 t)."
+    mapea_a: "COMPOSICION_EDIFICACION, COMPOSICION_VIALIDAD"
+  - nombre: Sensibilidad_RCD_Aysen_2024 (1).xlsx
+    formato: xlsx
+    descripcion: "Supuestos base P1–P4, análisis OAT y escenarios combinados (densidad 1,35)."
+    mapea_a: "SENSIBILIDAD"
+  - nombre: timeline_proyectos_MOP_aysen.xlsx
+    formato: xlsx
+    descripcion: "Monto anual de cartera MOP 2026–2031; RCD = monto × 3,03."
+    mapea_a: "MOP_TIMELINE_PROYECTOS"
+  - nombre: resumen_materialidad_pared_techo_piso.xlsx
+    formato: xlsx
+    descripcion: "Materialidad censal (pared/techo/piso) para ponderar tipologías."
+    mapea_a: "TIPOLOGIAS_PARQUE (origen censal de la participación)"
+
+# Estos archivos calibran el modelo (no son variables de producción comunal):
+usos:
+  - rubro: CONSTRUC
+    variable: parametros
+    ecuacion: calibracion
+    produce: "Factores, densidades, composición, sensibilidad y proyección MOP"
+
+# Inconsistencias internas del informe detectadas y resueltas (ver UNIFICACION_RCD.md):
+notas_reconciliacion:
+  - "Edificación: 48.402 t (Tabla_Materiales) vs 49.388/49.781 t (Consolidado 'ADOPTADO').
+     Difieren por 66.800 m² SERVIU sumados a vivienda nueva (94.530 m²) y ampliaciones
+     0,135/0,144. La línea base oficial (175.915) usa 48.402 → es la base del modelo."
+  - "Densidad: 1,6 t/m³ (Consolidado, reproduce el informe) vs 1,35 t/m³ (hoja Sensibilidad).
+     El modelo usa 1,6; la 1,35 queda restringida al escenario de sensibilidad."
+  - "Superficie edificada: 117.445 m² (Consolidado) vs 144.096 m² (Sensibilidad P4)."
+
+confiabilidad: alta
+responsable_carga: "felipeazs@gmail.com"
+fecha_carga: "2026-05-31"
+estado_uso: USADA
